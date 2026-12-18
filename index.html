@@ -126,9 +126,25 @@
   function resetDemo() {
     document.getElementById("balance").textContent = "$2,000.00";
     alert("Demo balance reset!");
-  }async function connectDeriv(){const v=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');sessionStorage.setItem('deriv_verifier',v);const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));const c=btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const s=Math.random().toString(36).slice(2);sessionStorage.setItem('deriv_state',s);location.href='https://auth.deriv.com/oauth2/auth?response_type=code&client_id=35gFdx6yYo5XodX2rDSP0&redirect_uri='+encodeURIComponent('https://novatrade-omega.vercel.app')+'&scope='+encodeURIComponent('trade account_manage')+'&state='+s+'&code_challenge='+c+'&code_challenge_method=S256
-    ';}</script><script> q=new URLSearchParams(location.search),code=q.get('code');if(!code)return;if(q.get('state')!==sessionStorage.getItem('deriv_state')){alert('State mismatch');return;}try{const r=await fetch('https://auth.deriv.com/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',client_id:'35gFdx6yYo5XodX2rDSP0',code,redirect_uri:'https://novatrade-omega.vercel.app',code_verifier:sessionStorage.getItem('deriv_verifier')})});const d=await r.json();if(d.access_token){sessionStorage.setItem('deriv_token',d.access_token);history.replaceState({},'',location.pathname);alert('Deriv connected successfully!');}else alert('Deriv error: '+JSON.stringify(d));}catch(e){alert('Connection error: '+e.message);}})();
-</script>
+  function connectDeriv() {
+  let token = prompt("Paste your Deriv API Token (use Demo token for testing):");
+  if(!token) return;
+  localStorage.setItem('deriv_token', token);
+  const ws = new WebSocket('wss://ws.binaryws.com/websockets/v3?app_id=1089');
+  ws.onopen = function() {
+    ws.send(JSON.stringify({ authorize: token }));
+  };
+  ws.onmessage = function(msg) {
+    let data = JSON.parse(msg.data);
+    if(data.authorize) {
+      alert("Connected! Welcome " + data.authorize.loginid + " Balance: " + data.authorize.balance);
+      document.getElementById('balance').textContent = "$" + data.authorize.balance;
+    }
+    if(data.error) {
+      alert("Error: " + data.error.message);
+    }
+  };
+}
 
 </body>
 </html>
