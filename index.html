@@ -127,22 +127,21 @@
     document.getElementById("balance").textContent = "$2,000.00";
     alert("Demo balance reset!");}
   function connectDeriv() {
-  let token = prompt("Paste your Deriv API Token (use Demo token for testing):");
-  if(!token) return;
-  localStorage.setItem('deriv_token', token);
+  alert("STEP 1: Button works!");
+  let token = prompt("Paste your Deriv API Token:");
+  if(!token) { alert("Cancelled"); return; }
+  token = token.trim();
+  alert("STEP 2: Token length " + token.length);
   const ws = new WebSocket('wss://ws.binaryws.com/websockets/v3?app_id=1089');
   ws.onopen = function() {
+    alert("STEP 3: Connected to Deriv server!");
     ws.send(JSON.stringify({ authorize: token }));
   };
   ws.onmessage = function(msg) {
-    let data = JSON.parse(msg.data);
-    if(data.authorize) {
-      alert("Connected! Welcome " + data.authorize.loginid + " Balance: " + data.authorize.balance);
-      document.getElementById('balance').textContent = "$" + data.authorize.balance;
-    }
-    if(data.error) {
-      alert("Error: " + data.error.message);
-    }
+    alert("STEP 4: Deriv replied: " + msg.data.substring(0, 200));
+  };
+  ws.onerror = function() {
+    alert("ERROR: WebSocket blocked!");
   };
 }
 </script>
