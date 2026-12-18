@@ -102,7 +102,7 @@
     <div class="card feature">
       <h3>🔗 Deriv Connection</h3>
       <p class="muted">Connect an authorised Deriv account securely.</p>
-      <button class="secondary" onclick="alert('Secure Deriv connection will be added in a later development stage.')">Connect Deriv</button>
+      <button class="secondary" onclick="connectDeriv()">Connect Deriv</button>
     </div>
   </div>
 
@@ -126,7 +126,7 @@
   function resetDemo() {
     document.getElementById("balance").textContent = "$2,000.00";
     alert("Demo balance reset!");
-  }
+  }async function connectDeriv(){const v=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');sessionStorage.setItem('deriv_verifier',v);const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));const c=btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const s=Math.random().toString(36).slice(2);sessionStorage.setItem('deriv_state',s);location.href='https://auth.deriv.com/oauth2/auth?response_type=code&client_id=35gFdx6yYo5XodX2rDSP0&redirect_uri='+encodeURIComponent('https://novatrade-omega.vercel.app')+'&scope='+encodeURIComponent('trade account_manage')+'&state='+s+'&code_challenge='+c+'&code_challenge_method=S256';}
 </script>
 
 </body>
