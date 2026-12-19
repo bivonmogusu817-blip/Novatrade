@@ -127,22 +127,21 @@
     document.getElementById("balance").textContent = "$2,000.00";
     alert("Demo balance reset!");}
   function connectDeriv() {
-  alert("STEP 1: Button works!");
   let token = prompt("Paste your Deriv API Token:");
-  if(!token) { alert("Cancelled"); return; }
+  if(!token) return;
   token = token.trim();
-  alert("STEP 2: Token length " + token.length);
-  const ws = new WebSocket('wss://ws.binaryws.com/websockets/v3?app_id=1089');
-  ws.onopen = function() {
-    alert("STEP 3: Connected to Deriv server!");
-    ws.send(JSON.stringify({ authorize: token }));
-  };
-  ws.onmessage = function(msg) {
-    alert("STEP 4: Deriv replied: " + msg.data.substring(0, 200));
-  };
-  ws.onerror = function() {
-    alert("ERROR: WebSocket blocked!");
-  };
+  alert("Token length: " + token.length);
+  let urls = ['wss://ws.binaryws.com/websockets/v3?app_id=1089','wss://ws.derivws.com/websockets/v3?app_id=1089','wss://ws.deriv.com/websockets/v3?app_id=1089'];
+  let i = 0;
+  function tryNext() {
+    if(i >= urls.length){ alert("All 3 servers blocked - Use VPN / Hotspot"); return; }
+    alert("Trying server " + (i+1));
+    const ws = new WebSocket(urls[i]);
+    ws.onopen = function(){ alert("STEP 3: Connected!"); ws.send(JSON.stringify({ authorize: token })); };
+    ws.onmessage = function(msg){ alert("STEP 4: Deriv replied: " + msg.data.substring(0,200)); };
+    ws.onerror = function(){ alert("Server " + (i+1) + " blocked, trying next..."); i++; tryNext(); };
+  }
+  tryNext();
 }
 </script>
 </body>
