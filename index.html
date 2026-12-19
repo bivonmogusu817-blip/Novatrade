@@ -131,8 +131,8 @@
   if(!token) return;
   token = token.trim();
   alert("Token length: " + token.length);
+  let urls 
   let urls = ['wss://ws.derivws.com/websockets/v3?app_id=1089'];
-  let i = 0;
   function tryNext() {
     if(i >= urls.length){ alert("All 3 servers blocked - Use VPN / Hotspot"); return; }
     alert("Trying server " + (i+1));
